@@ -132,8 +132,9 @@ footer a { color:var(--orange); }
 .math-display .katex { font-size:clamp(1.25rem,1.8vw,1.5rem); }
 .math-inline { display:inline-block; margin:0 .16em; color:#edfaff; vertical-align:-.06em; white-space:nowrap; }
 .math-inline .katex { font-size:1em; }
-.equation-final { width:min(300px,100%); margin:30px auto; padding:14px 22px; border:1px solid var(--orange); color:var(--orange); }
-.equation-final .math-display { margin:0; padding:0; color:inherit; }
+.equation-final { width:max-content; max-width:100%; margin:30px auto; padding:14px 22px; border:1px solid var(--orange); color:var(--orange); }
+.equation-final .math-display { width:max-content; max-width:100%; margin:0 auto; padding:0; color:inherit; overflow:visible; }
+@media (max-width:600px) { .equation-final { padding:14px 12px; } .equation-final .math-display { overflow-x:auto; overflow-y:hidden; } }
 .equation-final .katex { font-size:clamp(1.45rem,2vw,1.7rem); }
 .constraint-chain { margin-top:42px; padding:22px 12px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); overflow-x:auto; text-align:center; }
 .constraint-chain .math-display { width:max-content; min-width:100%; margin:0; padding:0; }
