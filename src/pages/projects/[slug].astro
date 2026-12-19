@@ -71,16 +71,78 @@ const { project } = Astro.props;
         </section>
       </article>
       </> : <>
-      <section class="case-hero"><p class="section-index">MULTIBODY CONTROL</p><h1>LQR Control</h1><p>{project.summary}</p></section>
-      <section class="case-outline" aria-label="LQR control project structure">
-        <ol>
-          <li><span>01</span>Reference State and Control Objective</li>
-          <li><span>02</span>Local Constraint Kernel and Tangent-Space Basis</li>
-          <li><span>03</span>System Sensitivity by Finite Differences</li>
-          <li><span>04</span>Controllability and LQR Design</li>
-          <li><span>05</span>Real-Time Closed-Loop Regulation</li>
-        </ol>
-      </section>
+      <section class="case-hero"><p class="section-index">MULTIBODY CONTROL</p><h1>LQR Control</h1><p>State-feedback regulation of constrained multibody systems around a prescribed equilibrium.</p></section>
+      <article class="constraint-article">
+        <section class="constraint-section">
+          <p class="section-index">REFERENCE STATE</p>
+          <h2>Control objective</h2>
+          <p>The mechanical state is defined by the positions and velocities of the system, after eliminating fixed degrees of freedom.</p>
+          <Math formula={String.raw`\mathbf{x}=\begin{pmatrix}\mathbf q\\\dot{\mathbf q}\end{pmatrix}`} display />
+          <p>Given a reference equilibrium <Math formula={String.raw`(\mathbf{x}^\ast,\mathbf{u}^\ast)`} />, the state and control deviations are</p>
+          <Math formula={String.raw`\delta\mathbf{x}=\mathbf{x}-\mathbf{x}^\ast`} display />
+          <Math formula={String.raw`\delta\mathbf{u}=\mathbf{u}-\mathbf{u}^\ast`} display />
+          <p>The objective is to drive the system back to equilibrium while limiting the required control effort.</p>
+        </section>
+
+        <section class="constraint-section">
+          <p class="section-index">CONSTRAINT GEOMETRY</p>
+          <h2>The local tangent space</h2>
+          <p>Rigid connections restrict the admissible positions and velocities of the system.</p>
+          <Math formula={String.raw`\mathbf C(\mathbf q)=0`} display />
+          <Math formula={String.raw`\mathbf J(\mathbf q)\dot{\mathbf q}=0`} display />
+          <p>Linearizing both conditions around the reference state gives</p>
+          <Math formula={String.raw`\mathbf H\,\delta\mathbf x=0`} display />
+          <p>An orthonormal basis <Math formula={String.raw`\mathbf T`} /> of the constraint kernel is obtained through singular value decomposition.</p>
+          <Math formula={String.raw`\operatorname{Im}(\mathbf T)=\ker(\mathbf H)`} display />
+          <p>The admissible state deviations can therefore be expressed in reduced coordinates.</p>
+          <Math formula={String.raw`\mathbf z=\mathbf T^{\mathsf T}\delta\mathbf x`} display />
+          <Math formula={String.raw`\delta\mathbf x=\mathbf T\mathbf z`} display />
+        </section>
+
+        <section class="constraint-section">
+          <p class="section-index">SYSTEM LINEARIZATION</p>
+          <h2>Sensitivity of the discrete dynamics</h2>
+          <p>The nonlinear simulation advances the mechanical state through a discrete transition map.</p>
+          <Math formula={String.raw`\mathbf x_{k+1}=\mathbf F_h(\mathbf x_k,\mathbf u_k)`} display />
+          <p>Central finite differences estimate its sensitivity to state and control perturbations.</p>
+          <Math formula={String.raw`\mathbf A=\left.\frac{\partial\mathbf F_h}{\partial\mathbf x}\right|_\ast\qquad\mathbf B=\left.\frac{\partial\mathbf F_h}{\partial\mathbf u}\right|_\ast`} display />
+          <p>Projecting the linearized dynamics onto the tangent space gives</p>
+          <Math formula={String.raw`\mathbf A_r=\mathbf T^{\mathsf T}\mathbf A\mathbf T`} display />
+          <Math formula={String.raw`\mathbf B_r=\mathbf T^{\mathsf T}\mathbf B`} display />
+          <div class="equation-final"><Math formula={String.raw`\mathbf z_{k+1}\approx\mathbf A_r\mathbf z_k+\mathbf B_r\delta\mathbf u_k`} display /></div>
+        </section>
+
+        <section class="constraint-section">
+          <p class="section-index">OPTIMAL CONTROL</p>
+          <h2>Controllability and LQR design</h2>
+          <p>The controllability matrix characterizes the directions reachable through the available actuators.</p>
+          <Math formula={String.raw`\mathcal C=\begin{bmatrix}\mathbf B_r&\mathbf A_r\mathbf B_r&\cdots&\mathbf A_r^{d-1}\mathbf B_r\end{bmatrix}`} display />
+          <p>Here, <Math formula={String.raw`d`} /> is the dimension of the reduced state.</p>
+          <p>The Linear Quadratic Regulator minimizes the infinite-horizon cost</p>
+          <Math formula={String.raw`\mathcal J=\sum_{k=0}^{\infty}\left(\mathbf z_k^{\mathsf T}\mathbf Q\mathbf z_k+\delta\mathbf u_k^{\mathsf T}\mathbf R\delta\mathbf u_k\right)`} display />
+          <p>The weighting matrices <Math formula={String.raw`\mathbf Q`} /> and <Math formula={String.raw`\mathbf R`} /> determine the balance between state regulation and control effort.</p>
+          <p>According to Bellman’s principle of optimality, the minimum remaining cost from any state is given by the value function.</p>
+          <Math formula={String.raw`V(\mathbf z_k)=\min_{\{\delta\mathbf u_j\}_{j=k}^{\infty}}\mathcal J_k`} display />
+          <p>For the linear-quadratic problem, this function is quadratic in the state.</p>
+          <div class="equation-final"><Math formula={String.raw`V(\mathbf z_k)=\mathbf z_k^{\mathsf T}\mathbf P\mathbf z_k`} display /></div>
+          <p>Bellman’s equation relates the current cost to the optimal future cost.</p>
+          <Math formula={String.raw`\begin{aligned}V(\mathbf z_k)=\min_{\delta\mathbf u_k}\big[&\mathbf z_k^{\mathsf T}\mathbf Q\mathbf z_k+\delta\mathbf u_k^{\mathsf T}\mathbf R\delta\mathbf u_k\\&+V(\mathbf z_{k+1})\big]\end{aligned}`} display />
+          <p>Substituting the quadratic value function into Bellman’s equation yields the discrete algebraic Riccati equation. Its stabilizing solution <Math formula={String.raw`\mathbf P`} /> determines the optimal feedback gain.</p>
+          <Math formula={String.raw`\mathbf K=\left(\mathbf R+\mathbf B_r^{\mathsf T}\mathbf P\mathbf B_r\right)^{-1}\mathbf B_r^{\mathsf T}\mathbf P\mathbf A_r`} display />
+        </section>
+
+        <section class="constraint-section solver-section">
+          <p class="section-index">CLOSED-LOOP REGULATION</p>
+          <h2>Real-time state feedback</h2>
+          <p>At each simulation timestep, the current state deviation is projected onto the tangent space.</p>
+          <Math formula={String.raw`\mathbf z_k=\mathbf T^{\mathsf T}(\mathbf x_k-\mathbf x^\ast)`} display />
+          <p>The feedback gain determines the corrective actuator input.</p>
+          <Math formula={String.raw`\delta\mathbf u_k=-\mathbf K\mathbf z_k`} display />
+          <div class="equation-final"><Math formula={String.raw`\mathbf u_k=\mathbf u^\ast-\mathbf K\mathbf T^{\mathsf T}(\mathbf x_k-\mathbf x^\ast)`} display /></div>
+          <p>In the inverted triple-pendulum example, a single horizontal force applied to the cart regulates the coupled motion of all three pendulum links.</p>
+          <div class="constraint-chain" aria-label="State feedback sequence"><Math formula={String.raw`\underbrace{\delta\mathbf x}_{\text{State error}}\longrightarrow\underbrace{\mathbf z}_{\text{Tangent space}}\longrightarrow\underbrace{-\mathbf K\mathbf z}_{\text{Feedback}}\longrightarrow\underbrace{\mathbf u}_{\text{Actuation}}`} display /></div>
+        </section>
+      </article>
       </>}
     </main>
   </body>
