@@ -90,8 +90,18 @@ const { project } = Astro.props;
           <p>Rigid connections restrict the admissible positions and velocities of the system.</p>
           <Math formula={String.raw`\mathbf C(\mathbf q)=0`} display />
           <Math formula={String.raw`\mathbf J(\mathbf q)\dot{\mathbf q}=0`} display />
-          <p>Linearizing both conditions around the reference state gives</p>
-          <Math formula={String.raw`\mathbf H\,\delta\mathbf x=0`} display />
+          <p>Linearizing the position constraint around a reference state gives</p>
+          <Math formula={String.raw`\mathbf J\,\delta\mathbf q=0`} display />
+          <p>Since the constraint Jacobian depends on the configuration, linearizing the velocity constraint also requires accounting for its variation.</p>
+          <Math formula={String.raw`\delta(\mathbf J\dot{\mathbf q})=\mathbf J\,\delta\dot{\mathbf q}+\delta\mathbf J\,\dot{\mathbf q}=0`} display />
+          <p>Defining</p>
+          <Math formula={String.raw`\mathbf H_v=\frac{\partial(\mathbf J\dot{\mathbf q})}{\partial\mathbf q}`} display />
+          <p>both conditions can be assembled into a single linear system.</p>
+          <Math formula={String.raw`\begin{pmatrix}\mathbf J & \mathbf 0\\\mathbf H_v & \mathbf J\end{pmatrix}\begin{pmatrix}\delta\mathbf q\\\delta\dot{\mathbf q}\end{pmatrix}=\mathbf 0`} display />
+          <p>At static equilibrium, <Math formula={String.raw`\dot{\mathbf q}=\mathbf 0`} /> and the coupling term <Math formula={String.raw`\mathbf H_v`} /> vanishes.</p>
+          <p>The resulting state constraint Jacobian is</p>
+          <Math formula={String.raw`\mathbf H=\begin{pmatrix}\mathbf J & \mathbf 0\\\mathbf H_v & \mathbf J\end{pmatrix}`} display />
+          <div class="equation-final"><Math formula={String.raw`\mathbf H\,\delta\mathbf x=\mathbf 0`} display /></div>
           <p>An orthonormal basis <Math formula={String.raw`\mathbf T`} /> of the constraint kernel is obtained through singular value decomposition.</p>
           <Math formula={String.raw`\operatorname{Im}(\mathbf T)=\ker(\mathbf H)`} display />
           <p>The admissible state deviations can therefore be expressed in reduced coordinates.</p>
