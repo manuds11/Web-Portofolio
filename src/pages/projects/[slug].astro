@@ -12,7 +12,7 @@ export function getStaticPaths() {
     {
       slug: "lqr-control",
       title: "LQR Control",
-      summary: "A general multibody control framework with configurable actuation channels.",
+      summary: "Multibody control framework with configurable actuation channels.",
     },
   ];
   return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
