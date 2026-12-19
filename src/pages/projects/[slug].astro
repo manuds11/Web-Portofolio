@@ -33,13 +33,56 @@ const { project } = Astro.props;
     <main class="case-study">
       <header class="case-header"><a href="/Web-Portofolio/#projects">← Projects</a><a href="/Web-Portofolio/">Manuel Delgado Portfolio</a></header>
       {project.slug === "multibody-systems" ? <>
-      <section class="case-hero"><p class="section-index">MULTIBODY SYSTEMS</p><h1>Constraint Physics</h1><p>Rigid-rod constraints and the system solved at each simulation timestep.</p></section>
+      <section class="case-hero"><p class="section-index">MULTIBODY SYSTEMS</p><h1>Multibody Dynamics</h1><p>A general framework for simulating interconnected mechanical systems through nodal forces, rigid constraints and numerical integration.</p></section>
       <article class="constraint-article">
+        <section class="constraint-section">
+          <p class="section-index">SYSTEM DEFINITION</p>
+          <h2>Nodes and elements</h2>
+          <p>A mechanical system is assembled from a collection of nodes and the interactions between them, defined as elements.</p>
+          <p>Each node is characterized by its mass, position and velocity.</p>
+          <Math formula={String.raw`m_i,\qquad \mathbf p_i,\qquad \mathbf v_i`} display />
+          <p>Two types of connecting elements are currently supported.</p>
+          <ul class="element-list">
+            <li><strong>Spring-dampers</strong>, which generate forces through elastic deformation and relative motion.</li>
+            <li><strong>Rigid rods</strong>, which impose geometric constraints between nodes.</li>
+          </ul>
+          <p>Gravity and additional external forces can also be applied directly to individual nodes.</p>
+          <p>The complete mechanical state is represented by the state vector</p>
+          <Math formula={String.raw`\mathbf x=\begin{pmatrix}\mathbf q\\\dot{\mathbf q}\end{pmatrix}`} display />
+          <p>where <Math formula={String.raw`\mathbf q`} /> collects the nodal positions and <Math formula={String.raw`\dot{\mathbf q}`} /> their corresponding velocities.</p>
+        </section>
+
+        <section class="constraint-section">
+          <p class="section-index">FORCE MODELING</p>
+          <h2>Spring-damper forces</h2>
+          <p>For two connected nodes A and B, the element length and axial direction are</p>
+          <Math formula={String.raw`\ell=\lVert\mathbf p_B-\mathbf p_A\rVert`} display />
+          <Math formula={String.raw`\mathbf n=\frac{\mathbf p_B-\mathbf p_A}{\ell}`} display />
+          <p>The relative velocity along the element is</p>
+          <Math formula={String.raw`\dot{\ell}=\mathbf n^{\mathsf T}(\mathbf v_B-\mathbf v_A)`} display />
+          <p>Combining Hooke’s law with viscous damping gives the axial force</p>
+          <div class="equation-final"><Math formula={String.raw`\mathbf F_A=\left[k(\ell-\ell_0)+c\dot{\ell}\right]\mathbf n`} display /></div>
+          <Math formula={String.raw`\mathbf F_B=-\mathbf F_A`} display />
+          <p>Here, <Math formula={String.raw`k`} /> is the spring stiffness, <Math formula={String.raw`c`} /> the damping coefficient and <Math formula={String.raw`\ell_0`} /> the rest length.</p>
+        </section>
+
+        <section class="constraint-section">
+          <p class="section-index">NUMERICAL INTEGRATION</p>
+          <h2>Advancing the mechanical state</h2>
+          <p>The contributions from all connected elements and external loads are accumulated at each node.</p>
+          <p>Newton’s second law determines the resulting acceleration along the free degrees of freedom.</p>
+          <Math formula={String.raw`m_i\mathbf a_i=m_i\mathbf g+\mathbf F_{\mathrm{ext},i}+\sum_e\mathbf F_{e,i}`} display />
+          <p>The system is advanced using a semi-implicit Euler integrator, updating velocities before positions.</p>
+          <Math formula={String.raw`\mathbf v_{k+1}=\mathbf v_k+h\mathbf a_k`} display />
+          <Math formula={String.raw`\mathbf q_{k+1}=\mathbf q_k+h\mathbf v_{k+1}`} display />
+          <p>For rigid connections, the forces required to preserve their geometry must first be determined by solving the constraint equations.</p>
+        </section>
+
         <section class="constraint-section">
           <p class="section-index">CONSTRAINT KINEMATICS</p>
           <h2>Geometric compatibility</h2>
           <p>A rigid connection is defined by a holonomic constraint.</p>
-          <Math formula={String.raw`C(\mathbf{q})=0`} display />
+          <Math formula={String.raw`\mathbf C(\mathbf q)=0`} display />
           <p>For the normalized rod used here,</p>
           <Math formula={String.raw`C(\mathbf{q})=\lVert\mathbf{p}_{\mathrm{B}}-\mathbf{p}_{\mathrm{A}}\rVert-L=0`} display />
           <p>If the constraint remains satisfied over time, its velocity- and acceleration-level conditions must also vanish.</p>
@@ -157,3 +200,9 @@ const { project } = Astro.props;
     </main>
   </body>
 </html>
+
+<style>
+  .element-list { max-width:740px; margin:18px 0; padding-left:1.6em; color:#c5d5db; font-size:1rem; line-height:1.75; }
+  .element-list li + li { margin-top:8px; }
+  .element-list strong { color:var(--ice); }
+</style>
